@@ -20,7 +20,11 @@ export const pool =
   new Pool({
     connectionString: process.env.APP_DATABASE_URL ?? process.env.DATABASE_URL,
     max: Number(process.env.PG_POOL_MAX ?? 5),
-    idleTimeoutMillis: 30_000,
+    // Close idle clients promptly so a warm-but-idle serverless instance
+    // does not hold a pooler connection open indefinitely and keep the
+    // Neon compute from scaling to zero.
+    idleTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
     connectionTimeoutMillis: 10_000,
   });
 globalForPool._nayahrPool = pool;
